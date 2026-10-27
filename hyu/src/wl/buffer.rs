@@ -26,7 +26,7 @@ impl ShmBackingStorage {
 					self.size.1 as _,
 				)?;
 
-			let buffer_size = (self.size.0 * self.size.1 * 4) as usize;
+			let buffer_size = (self.stride * self.size.1) as usize;
 
 			let (buffer, buffer_device_memory) = renderer::vulkan::Renderer::create_buffer(
 				&vk.instance,
@@ -74,7 +74,12 @@ impl ShmBackingStorage {
 		let map = unsafe { (*self.map.as_mut_ptr()).as_slice() };
 		let buffer = &map[start..end];
 
-		assert!(buffer.len() <= texture.buffer_size);
+		assert!(
+			buffer.len() <= texture.buffer_size,
+			"{} {}",
+			buffer.len(),
+			texture.buffer_size
+		);
 
 		unsafe {
 			std::ptr::copy(buffer.as_ptr(), texture.buffer_ptr as *mut u8, buffer.len());
@@ -118,7 +123,7 @@ impl ShmBackingStorage {
 
 				let regions = [ash::vk::BufferImageCopy::default()
 					.buffer_offset(0)
-					.buffer_row_length(0)
+					.buffer_row_length(self.stride as u32 / 4)
 					.buffer_image_height(0)
 					.image_subresource(
 						ash::vk::ImageSubresourceLayers::default()
