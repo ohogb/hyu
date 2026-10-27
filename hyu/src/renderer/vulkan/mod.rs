@@ -1177,7 +1177,7 @@ impl Renderer {
 		&mut self,
 		command_buffer: ash::vk::CommandBuffer,
 	) -> Result<()> {
-		assert!(self.vertices.len() % 6 == 0);
+		assert!(self.vertices.len().is_multiple_of(6));
 		assert!(self.vertices.len() / 6 == self.textures.len());
 
 		unsafe {

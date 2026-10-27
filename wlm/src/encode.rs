@@ -90,7 +90,7 @@ impl<'a> serde::ser::Serializer for &'a mut Serializer {
 		self.output.extend(v.as_bytes());
 		self.output.push(0);
 
-		if size % 4 != 0 {
+		if !size.is_multiple_of(4) {
 			self.output.extend((0..(4 - (size % 4))).map(|_| 0u8));
 		}
 
@@ -326,7 +326,7 @@ impl serde::ser::SerializeSeq for ArraySerializer<'_> {
 		self.output.extend(len.to_ne_bytes());
 		self.output.extend(self.storage);
 
-		if len % 4 != 0 {
+		if !len.is_multiple_of(4) {
 			self.output.extend((0..(4 - (len % 4))).map(|_| 0u8));
 		}
 

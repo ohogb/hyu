@@ -30,7 +30,7 @@ impl Display {
 		})
 	}
 
-	pub fn get_global(&self, key: u32) -> Option<&(dyn wl::Global)> {
+	pub fn get_global(&self, key: u32) -> Option<&dyn wl::Global> {
 		self.globals.get(key as usize - 1).map(|x| &**x)
 	}
 

@@ -126,19 +126,19 @@ impl CompositorState {
 						self.focused_window = self.windows.first().map(std::rc::Rc::downgrade);
 					}
 
-					if let Some(value) = &self.pointer_over {
-						if value.fd == fd && value.toplevel == id {
-							self.pointer_over = None;
-						}
+					if let Some(value) = &self.pointer_over
+						&& value.fd == fd && value.toplevel == id
+					{
+						self.pointer_over = None;
 					}
 
 					false
 				}
 				Change::RemoveSurface(fd, id) => {
-					if let Some(value) = &self.pointer_over {
-						if value.fd == fd && value.surface == id {
-							self.pointer_over = None;
-						}
+					if let Some(value) = &self.pointer_over
+						&& value.fd == fd && value.surface == id
+					{
+						self.pointer_over = None;
 					}
 
 					false
@@ -151,10 +151,10 @@ impl CompositorState {
 						self.focused_window = self.windows.first().map(std::rc::Rc::downgrade);
 					}
 
-					if let Some(value) = &self.pointer_over {
-						if value.fd == fd {
-							self.pointer_over = None;
-						}
+					if let Some(value) = &self.pointer_over
+						&& value.fd == fd
+					{
+						self.pointer_over = None;
 					}
 
 					false
@@ -228,13 +228,10 @@ impl CompositorState {
 				0 => {
 					unreachable!();
 				}
-				1 => (
-					Point(0 + GAP, 0 + GAP),
-					Point(width - GAP * 2, height - GAP * 2),
-				),
+				1 => (Point(GAP, GAP), Point(width - GAP * 2, height - GAP * 2)),
 				2.. => match index {
 					0 => (
-						Point(0 + GAP, 0 + GAP),
+						Point(GAP, GAP),
 						Point(width / 2 - GAP * 2, height - GAP * 2),
 					),
 					1.. => {
@@ -725,10 +722,10 @@ impl CompositorState {
 								*surface.object_id, *attached_buffer.wl_buffer_id
 							);
 
-							if let Some(currently_renderer_buffer) = std::mem::replace(
-								&mut surface.currently_rendered_buffer,
-								Some(attached_buffer.clone()),
-							) {
+							if let Some(currently_renderer_buffer) = surface
+								.currently_rendered_buffer
+								.replace(attached_buffer.clone())
+							{
 								currently_renderer_buffer.release(client)?;
 							}
 						}
@@ -790,13 +787,11 @@ impl CompositorState {
 			let frame = |client: &mut Client, surface: &mut wl::Surface| -> Result<()> {
 				if let Some(currently_rendered_buffer) =
 					std::mem::take(&mut surface.currently_rendered_buffer)
+					&& let Some(old_displayed_buffer) = surface
+						.currently_displaying_buffer
+						.replace(currently_rendered_buffer)
 				{
-					if let Some(old_displayed_buffer) = std::mem::replace(
-						&mut surface.currently_displaying_buffer,
-						Some(currently_rendered_buffer),
-					) {
-						old_displayed_buffer.release(client)?;
-					}
+					old_displayed_buffer.release(client)?;
 				}
 
 				surface.frame(display.get_time().as_millis() as u32, client)?;

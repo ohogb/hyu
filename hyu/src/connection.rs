@@ -90,7 +90,7 @@ impl Connection {
 				continue;
 			};
 
-			fds.extend(scm_rights.into_iter());
+			fds.extend(scm_rights);
 		}
 
 		Ok(Some((bytes, fds)))

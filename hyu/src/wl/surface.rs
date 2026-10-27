@@ -252,10 +252,10 @@ impl Surface {
 					SurfaceRenderTexture::AttachedDmabuf { .. } => todo!(),
 				};
 
-				if let &Some((size, _)) = &render_texture {
-					if size != shm_backing_storage.size {
-						render_texture = None;
-					}
+				if let &Some((size, _)) = &render_texture
+					&& size != shm_backing_storage.size
+				{
+					render_texture = None;
 				}
 
 				shm_backing_storage.copy_into_texture(vk, &mut render_texture)?;
@@ -304,17 +304,16 @@ impl Surface {
 			wlr_layer_surface,
 			initial_commit,
 		}) = &mut self.role
+			&& *initial_commit
 		{
-			if *initial_commit {
-				*initial_commit = false;
+			*initial_commit = false;
 
-				let wl_display = client.get_object_mut(wl::Id::<wl::Display>::new(1))?;
+			let wl_display = client.get_object_mut(wl::Id::<wl::Display>::new(1))?;
 
-				let wlr_layer_surface = client.get_object_mut(*wlr_layer_surface)?;
-				wlr_layer_surface.configure(wl_display.new_serial(), 0, 0)?;
+			let wlr_layer_surface = client.get_object_mut(*wlr_layer_surface)?;
+			wlr_layer_surface.configure(wl_display.new_serial(), 0, 0)?;
 
-				return Ok(());
-			}
+			return Ok(());
 		}
 
 		let mut synced_sub_surface = false;

@@ -469,55 +469,54 @@ pub fn attach(
 				let xdg_surface = client.get_object(xdg_toplevel.surface)?;
 				let wl_surface = client.get_object_mut(xdg_surface.surface)?;
 
-				if wl_surface.children.len() == 0 {
-					if let wl::SurfaceRenderTexture::AttachedDmabuf(attached_buffer) =
+				if wl_surface.children.is_empty()
+					&& let wl::SurfaceRenderTexture::AttachedDmabuf(attached_buffer) =
 						&wl_surface.render_texture
-					{
-						let wl_buffer = client.get_object_mut(attached_buffer.wl_buffer_id)?;
-						let wl::BufferBackingStorage::Dmabuf(dmabuf_backing_storage) =
-							&mut wl_buffer.backing_storage
+				{
+					let wl_buffer = client.get_object_mut(attached_buffer.wl_buffer_id)?;
+					let wl::BufferBackingStorage::Dmabuf(dmabuf_backing_storage) =
+						&mut wl_buffer.backing_storage
+					else {
+						panic!();
+					};
+
+					if dmabuf_backing_storage.size == Point(2560, 1440) {
+						if dmabuf_backing_storage.gbm_buffer_object.is_none() {
+							dmabuf_backing_storage.gbm_buffer_object = Some(
+								state
+									.hw
+									.drm
+									.gbm_device
+									.import_dmabuf(&dmabuf_backing_storage.attributes)
+									.ok_or_eyre("failed to import dmabuf as bo")?,
+							);
+						}
+
+						let Some(gbm_buffer_object) = &dmabuf_backing_storage.gbm_buffer_object
 						else {
 							panic!();
 						};
 
-						if dmabuf_backing_storage.size == Point(2560, 1440) {
-							if dmabuf_backing_storage.gbm_buffer_object.is_none() {
-								dmabuf_backing_storage.gbm_buffer_object = Some(
-									state
-										.hw
-										.drm
-										.gbm_device
-										.import_dmabuf(&dmabuf_backing_storage.attributes)
-										.ok_or_eyre("failed to import dmabuf as bo")?,
-								);
-							}
+						screen.render(
+							&state.hw.drm.device,
+							&mut state.hw.drm.context,
+							false,
+							-1,
+							gbm_buffer_object,
+						)?;
 
-							let Some(gbm_buffer_object) = &dmabuf_backing_storage.gbm_buffer_object
-							else {
-								panic!();
-							};
-
-							screen.render(
-								&state.hw.drm.device,
-								&mut state.hw.drm.context,
-								false,
-								-1,
-								&gbm_buffer_object,
-							)?;
-
-							if let Some(currently_renderer_buffer) = std::mem::replace(
-								&mut wl_surface.currently_rendered_buffer,
-								Some(attached_buffer.clone()),
-							) {
-								currently_renderer_buffer.release(client)?;
-							}
-
-							screen.state = ScreenState::WaitingForPageFlip {
-								did_direct_scanout: true,
-							};
-
-							return Ok(());
+						if let Some(currently_renderer_buffer) = wl_surface
+							.currently_rendered_buffer
+							.replace(attached_buffer.clone())
+						{
+							currently_renderer_buffer.release(client)?;
 						}
+
+						screen.state = ScreenState::WaitingForPageFlip {
+							did_direct_scanout: true,
+						};
+
+						return Ok(());
 					}
 				}
 			}

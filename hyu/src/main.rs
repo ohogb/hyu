@@ -1,5 +1,4 @@
 #![feature(unix_socket_ancillary_data)]
-#![feature(generic_arg_infer)]
 #![feature(seek_stream_len)]
 #![feature(sync_unsafe_cell)]
 
@@ -64,7 +63,7 @@ fn main() -> Result<()> {
 		std::fs::remove_file(&path)?;
 	}
 
-	let drm_state = backend::drm::initialize_state(&config)?;
+	let drm_state = backend::drm::initialize_state(config)?;
 
 	let width = drm_state.screen.mode.hdisplay;
 	let height = drm_state.screen.mode.vdisplay;
@@ -74,7 +73,7 @@ fn main() -> Result<()> {
 			drm: drm_state,
 			input: backend::input::initialize_state()?,
 		},
-		compositor: state::CompositorState::create(width, height, &config)?,
+		compositor: state::CompositorState::create(width, height, config)?,
 	};
 
 	let socket = std::os::unix::net::UnixListener::bind(&path)?;

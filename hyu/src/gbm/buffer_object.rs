@@ -106,7 +106,13 @@ impl BufferObject {
 		}
 
 		let user_data = Box::into_raw(Box::new(UserData { fb }));
-		unsafe { gbm_bo_set_user_data(self.as_ptr(), user_data as _, user_data_destructor as _) };
+		unsafe {
+			gbm_bo_set_user_data(
+				self.as_ptr(),
+				user_data as _,
+				user_data_destructor as *const () as _,
+			)
+		};
 
 		Ok(fb)
 	}

@@ -39,7 +39,10 @@ impl Context {
 			unsafe { nix::libc::close(fd) };
 		}
 
-		let interface = Box::leak(Box::new([open as usize, close as usize]));
+		let interface = Box::leak(Box::new([
+			open as *const () as usize,
+			close as *const () as usize,
+		]));
 
 		unsafe { libinput_udev_create_context(interface.as_ptr() as _, 0, udev.as_ptr()) }
 	}
