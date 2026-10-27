@@ -9,8 +9,8 @@ A wayland compositor written from scratch
 
 - nightly rust
 - newish linux kernel
+- vulkan 1.3
 - `libxkbcommon`
-- `libEGL`
 - `libgbm`
 - `libudev`
 - `libinput`
