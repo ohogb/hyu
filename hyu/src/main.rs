@@ -95,6 +95,7 @@ fn main() -> Result<()> {
 				wl::Id::null(),
 				conn.clone(),
 				state.compositor.xkb_state.keymap_file,
+				7,
 			));
 			display.push_global(wl::Output::new(wl::Id::null(), conn.clone()));
 			display.push_global(wl::XdgWmBase::new(wl::Id::null(), conn.clone()));

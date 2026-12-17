@@ -8,15 +8,22 @@ pub struct Pointer {
 	#[expect(dead_code)]
 	seat_id: wl::Id<wl::Seat>,
 	pub should_hide_cursor: bool,
+	version: u32,
 }
 
 impl Pointer {
-	pub fn new(object_id: wl::Id<Self>, conn: Rc<Connection>, seat_id: wl::Id<wl::Seat>) -> Self {
+	pub fn new(
+		object_id: wl::Id<Self>,
+		conn: Rc<Connection>,
+		seat_id: wl::Id<wl::Seat>,
+		version: u32,
+	) -> Self {
 		Self {
 			object_id,
 			conn,
 			seat_id,
 			should_hide_cursor: false,
+			version,
 		}
 	}
 
@@ -95,6 +102,10 @@ impl Pointer {
 	}
 
 	pub fn frame(&mut self) -> Result<()> {
+		if self.version < 5 {
+			return Ok(());
+		}
+
 		// https://wayland.app/protocols/wayland#wl_pointer:event:frame
 		self.conn.send_message(wlm::Message {
 			object_id: *self.object_id,
@@ -104,6 +115,10 @@ impl Pointer {
 	}
 
 	pub fn axis_source(&mut self, axis_source: u32) -> Result<()> {
+		if self.version < 5 {
+			return Ok(());
+		}
+
 		// https://wayland.app/protocols/wayland#wl_pointer:event:axis_source
 		self.conn.send_message(wlm::Message {
 			object_id: *self.object_id,
@@ -113,6 +128,10 @@ impl Pointer {
 	}
 
 	pub fn axis_discrete(&mut self, axis: u32, discrete: i32) -> Result<()> {
+		if self.version < 5 {
+			return Ok(());
+		}
+
 		// https://wayland.app/protocols/wayland#wl_pointer:event:axis_discrete
 		self.conn.send_message(wlm::Message {
 			object_id: *self.object_id,

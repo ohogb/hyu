@@ -1,11 +1,16 @@
 use std::rc::Rc;
 
-use crate::{Client, Connection, Result, state::HwState, wl};
+use crate::{
+	Client, Connection, Result,
+	state::HwState,
+	wl::{self},
+};
 
 pub struct Seat {
 	pub object_id: wl::Id<Self>,
 	conn: Rc<Connection>,
 	keymap: (std::os::fd::RawFd, u64),
+	version: u32,
 }
 
 impl Seat {
@@ -13,11 +18,13 @@ impl Seat {
 		object_id: wl::Id<Self>,
 		conn: Rc<Connection>,
 		keymap: (std::os::fd::RawFd, u64),
+		version: u32,
 	) -> Self {
 		Self {
 			object_id,
 			conn,
 			keymap,
+			version,
 		}
 	}
 
@@ -43,7 +50,10 @@ impl wl::Object for Seat {
 			0 => {
 				// https://wayland.app/protocols/wayland#wl_seat:request:get_pointer
 				let id: wl::Id<wl::Pointer> = wlm::decode::from_slice(params)?;
-				client.new_object(id, wl::Pointer::new(id, self.conn.clone(), self.object_id));
+				client.new_object(
+					id,
+					wl::Pointer::new(id, self.conn.clone(), self.object_id, self.version),
+				);
 			}
 			1 => {
 				// https://wayland.app/protocols/wayland#wl_seat:request:get_keyboard
@@ -78,10 +88,15 @@ impl wl::Global for Seat {
 		7
 	}
 
-	fn bind(&self, client: &mut Client, object_id: u32, _version: u32) -> Result<()> {
+	fn bind(&self, client: &mut Client, object_id: u32, version: u32) -> Result<()> {
 		let seat = client.new_object(
 			wl::Id::new(object_id),
-			Self::new(wl::Id::new(object_id), self.conn.clone(), self.keymap),
+			Self::new(
+				wl::Id::new(object_id),
+				self.conn.clone(),
+				self.keymap,
+				version,
+			),
 		);
 
 		seat.capabilities(3)
