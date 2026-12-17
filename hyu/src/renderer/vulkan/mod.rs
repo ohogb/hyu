@@ -670,8 +670,10 @@ impl Renderer {
 				.find(|&(idx, _)| {
 					((image_memory_requirements
 						.memory_requirements
-						.memory_type_bits & memory_fd_properties.memory_type_bits)
-						& (1 << idx)) != 0
+						.memory_type_bits
+						& memory_fd_properties.memory_type_bits)
+						& (1 << idx))
+						!= 0
 				})
 				.map(|(x, _)| x as u32)
 				.ok_or_eyre("physical device doesn't have needed memory property")?;

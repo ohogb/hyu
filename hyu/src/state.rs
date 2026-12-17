@@ -127,7 +127,8 @@ impl CompositorState {
 					}
 
 					if let Some(value) = &self.pointer_over
-						&& value.fd == fd && value.toplevel == id
+						&& value.fd == fd
+						&& value.toplevel == id
 					{
 						self.pointer_over = None;
 					}
@@ -136,7 +137,8 @@ impl CompositorState {
 				}
 				Change::RemoveSurface(fd, id) => {
 					if let Some(value) = &self.pointer_over
-						&& value.fd == fd && value.surface == id
+						&& value.fd == fd
+						&& value.surface == id
 					{
 						self.pointer_over = None;
 					}
