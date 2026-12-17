@@ -31,14 +31,6 @@ use std::rc::Rc;
 
 pub type Result<T> = color_eyre::Result<T>;
 
-struct Defer<T: FnMut()>(T);
-
-impl<T: FnMut()> Drop for Defer<T> {
-	fn drop(&mut self) {
-		self.0()
-	}
-}
-
 fn main() -> Result<()> {
 	color_eyre::install()?;
 
@@ -49,7 +41,7 @@ fn main() -> Result<()> {
 	tty.set_mode(1)?;
 	tty.set_keyboard_mode(4)?;
 
-	let _restorer = Defer(|| {
+	let _tty = std::mem::DropGuard::new(tty, |tty| {
 		let _ = tty.set_keyboard_mode(old_keyboard_mode);
 		let _ = tty.set_mode(0);
 	});
