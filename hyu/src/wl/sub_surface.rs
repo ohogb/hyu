@@ -52,6 +52,10 @@ impl wl::Object for SubSurface {
 				let (x, y): (i32, i32) = wlm::decode::from_slice(params)?;
 				self.position = Point(x, y);
 			}
+			2 => {
+				// https://wayland.app/protocols/wayland#wl_subsurface:request:place_above
+				let _sibling: wl::Id<wl::Surface> = wlm::decode::from_slice(params)?;
+			}
 			4 => {
 				// https://wayland.app/protocols/wayland#wl_subsurface:request:set_sync
 				let surface = client.get_object_mut(self.surface)?;
