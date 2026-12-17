@@ -74,7 +74,7 @@ impl Device {
 		let mut data = GbmImportFdModifierData {
 			width: attributes.width,
 			height: attributes.height,
-			format: 0x34325258,
+			format: attributes.format,
 			num_fds: attributes.planes.len() as _,
 			fds: Default::default(),
 			strides: Default::default(),
