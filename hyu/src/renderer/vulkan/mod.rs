@@ -505,8 +505,12 @@ impl Renderer {
 			.fd(bo.get_fd())
 			.handle_type(ash::vk::ExternalMemoryHandleTypeFlags::DMA_BUF_EXT);
 
+		let mut memory_dedicated_allocate_info =
+			ash::vk::MemoryDedicatedAllocateInfo::default().image(image);
+
 		let allocation_info = ash::vk::MemoryAllocateInfo::default()
 			.push_next(&mut import_memory_fd_into_khr)
+			.push_next(&mut memory_dedicated_allocate_info)
 			.allocation_size((bo.get_stride() * bo.get_height()) as _);
 
 		let device_memory = unsafe { self.device.allocate_memory(&allocation_info, None)? };
@@ -682,8 +686,12 @@ impl Renderer {
 				.fd(fd)
 				.handle_type(ash::vk::ExternalMemoryHandleTypeFlags::DMA_BUF_EXT);
 
+			let mut memory_dedicated_allocate_info =
+				ash::vk::MemoryDedicatedAllocateInfo::default().image(image);
+
 			let allocation_info = ash::vk::MemoryAllocateInfo::default()
 				.push_next(&mut import_memory_fd_into_khr)
+				.push_next(&mut memory_dedicated_allocate_info)
 				.allocation_size(image_memory_requirements.memory_requirements.size)
 				.memory_type_index(memory_type_index);
 
