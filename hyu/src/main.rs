@@ -10,6 +10,7 @@ pub mod drm;
 pub mod elp;
 pub mod gbm;
 pub mod libinput;
+pub mod messages;
 mod point;
 pub mod renderer;
 mod state;

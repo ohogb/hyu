@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use crate::{
-	Client, Connection, Point, Result,
+	Client, Connection, Point, Result, messages,
 	renderer::{self},
 	state::{self, HwState},
 	wl,
@@ -63,52 +63,23 @@ pub enum SurfaceRenderTexture {
 	#[default]
 	None,
 	UnattachedShmCopy((Point, renderer::vulkan::Texture)),
-	AttachedDmabuf(AttachedBuffer),
+	AttachedDmabuf(Rc<AttachedBuffer>),
 }
 
 pub struct AttachedBuffer {
+	conn: Rc<Connection>,
 	pub wl_buffer_id: wl::Id<wl::Buffer>,
-	ref_count: std::rc::Rc<std::cell::RefCell<usize>>,
 }
 
 impl AttachedBuffer {
-	pub fn new(wl_buffer_id: wl::Id<wl::Buffer>) -> Self {
-		Self {
-			wl_buffer_id,
-			ref_count: std::rc::Rc::new(std::cell::RefCell::new(1)),
-		}
-	}
-
-	pub fn release(&self, client: &mut Client) -> Result<()> {
-		let mut ref_count = self.ref_count.borrow_mut();
-		assert!(*ref_count > 0);
-		*ref_count -= 1;
-
-		if *ref_count == 0 {
-			let Ok(wl_buffer) = client.get_object(self.wl_buffer_id) else {
-				return Ok(());
-			};
-			wl_buffer.release()?;
-		}
-
-		Ok(())
-	}
-
-	pub fn clone(&self) -> Self {
-		*self.ref_count.borrow_mut() += 1;
-
-		Self {
-			wl_buffer_id: self.wl_buffer_id,
-			ref_count: self.ref_count.clone(),
-		}
+	pub fn new(conn: Rc<Connection>, wl_buffer_id: wl::Id<wl::Buffer>) -> Self {
+		Self { conn, wl_buffer_id }
 	}
 }
 
 impl Drop for AttachedBuffer {
 	fn drop(&mut self) {
-		if std::rc::Rc::strong_count(&self.ref_count) == 1 {
-			assert!(*self.ref_count.borrow() == 0, "{}", *self.wl_buffer_id);
-		}
+		let _ = messages::wl_buffer::release(&self.conn, self.wl_buffer_id);
 	}
 }
 
@@ -120,8 +91,8 @@ pub struct Surface {
 	pub pending: SurfaceState,
 	pub current: SurfaceState,
 	pub render_texture: SurfaceRenderTexture,
-	pub currently_rendered_buffer: Option<AttachedBuffer>,
-	pub currently_displaying_buffer: Option<AttachedBuffer>,
+	pub currently_rendered_buffer: Option<Rc<AttachedBuffer>>,
+	pub currently_displaying_buffer: Option<Rc<AttachedBuffer>>,
 }
 
 impl Surface {
@@ -234,9 +205,7 @@ impl Surface {
 				SurfaceRenderTexture::UnattachedShmCopy((_, texture)) => {
 					vk.textures_to_delete.push(texture);
 				}
-				SurfaceRenderTexture::AttachedDmabuf(attached_buffer) => {
-					attached_buffer.release(client)?;
-				}
+				SurfaceRenderTexture::AttachedDmabuf(_) => {}
 			}
 
 			return Ok(());
@@ -272,13 +241,12 @@ impl Surface {
 				match std::mem::take(&mut self.render_texture) {
 					SurfaceRenderTexture::None => {}
 					SurfaceRenderTexture::UnattachedShmCopy(_) => todo!(),
-					SurfaceRenderTexture::AttachedDmabuf(attached_buffer) => {
-						attached_buffer.release(client)?;
-					}
+					SurfaceRenderTexture::AttachedDmabuf(_) => {}
 				};
 
-				self.render_texture =
-					SurfaceRenderTexture::AttachedDmabuf(AttachedBuffer::new(wl_buffer_id));
+				self.render_texture = SurfaceRenderTexture::AttachedDmabuf(Rc::new(
+					AttachedBuffer::new(self.conn.clone(), wl_buffer_id),
+				));
 			}
 		}
 
@@ -380,19 +348,6 @@ impl wl::Object for Surface {
 		match op {
 			0 => {
 				// https://wayland.app/protocols/wayland#wl_surface:request:destroy
-				if let SurfaceRenderTexture::AttachedDmabuf(attached_buffer) = &self.render_texture
-				{
-					attached_buffer.release(client)?;
-				}
-
-				if let Some(attached_buffer) = &self.currently_rendered_buffer {
-					attached_buffer.release(client)?;
-				}
-
-				if let Some(attached_buffer) = &self.currently_displaying_buffer {
-					attached_buffer.release(client)?;
-				}
-
 				client
 					.changes
 					.push(state::Change::RemoveSurface(client.fd, self.object_id));

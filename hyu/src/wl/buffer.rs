@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::{Client, Connection, Point, Result, gbm, renderer, state::HwState, wl};
+use crate::{Client, Connection, Point, Result, gbm, messages, renderer, state::HwState, wl};
 
 pub struct ShmBackingStorage {
 	pub size: Point,
@@ -214,12 +214,7 @@ impl Buffer {
 	}
 
 	pub fn release(&self) -> Result<()> {
-		// https://wayland.app/protocols/wayland#wl_buffer:event:release
-		self.conn.send_message(wlm::Message {
-			object_id: *self.object_id,
-			op: 0,
-			args: (),
-		})
+		messages::wl_buffer::release(&self.conn, self.object_id)
 	}
 }
 

@@ -719,17 +719,12 @@ impl CompositorState {
 								&texture,
 							)?;
 
-							eprintln!(
-								"surface({})::render_buffer({})",
-								*surface.object_id, *attached_buffer.wl_buffer_id
-							);
+							// eprintln!(
+							// 	"surface({})::render_buffer({})",
+							// 	*surface.object_id, *attached_buffer.wl_buffer_id
+							// );
 
-							if let Some(currently_renderer_buffer) = surface
-								.currently_rendered_buffer
-								.replace(attached_buffer.clone())
-							{
-								currently_renderer_buffer.release(client)?;
-							}
+							surface.currently_rendered_buffer = Some(attached_buffer.clone());
 						}
 					}
 				}
@@ -789,11 +784,8 @@ impl CompositorState {
 			let frame = |client: &mut Client, surface: &mut wl::Surface| -> Result<()> {
 				if let Some(currently_rendered_buffer) =
 					std::mem::take(&mut surface.currently_rendered_buffer)
-					&& let Some(old_displayed_buffer) = surface
-						.currently_displaying_buffer
-						.replace(currently_rendered_buffer)
 				{
-					old_displayed_buffer.release(client)?;
+					surface.currently_displaying_buffer = Some(currently_rendered_buffer);
 				}
 
 				surface.frame(display.get_time().as_millis() as u32, client)?;

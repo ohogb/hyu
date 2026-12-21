@@ -505,12 +505,7 @@ pub fn attach(
 							gbm_buffer_object,
 						)?;
 
-						if let Some(currently_renderer_buffer) = wl_surface
-							.currently_rendered_buffer
-							.replace(attached_buffer.clone())
-						{
-							currently_renderer_buffer.release(client)?;
-						}
+						wl_surface.currently_rendered_buffer = Some(attached_buffer.clone());
 
 						screen.state = ScreenState::WaitingForPageFlip {
 							did_direct_scanout: true,
