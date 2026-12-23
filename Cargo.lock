@@ -163,6 +163,7 @@ dependencies = [
  "serde",
  "serde_json",
  "wlm",
+ "xkb",
 ]
 
 [[package]]
@@ -365,6 +366,10 @@ dependencies = [
  "color-eyre",
  "serde",
 ]
+
+[[package]]
+name = "xkb"
+version = "0.1.0"
 
 [[package]]
 name = "zerocopy"

@@ -1,4 +1,4 @@
-use crate::xkb;
+use crate::Context;
 
 #[link(name = "xkbcommon")]
 unsafe extern "C" {
@@ -13,7 +13,7 @@ pub struct Keymap {
 }
 
 impl Keymap {
-	pub fn create(context: &xkb::Context, layout: impl AsRef<str>) -> Option<Self> {
+	pub fn create(context: &Context, layout: impl AsRef<str>) -> Option<Self> {
 		let layout = std::ffi::CString::new(layout.as_ref()).unwrap();
 
 		let mut rule_names = [0u64; 5];

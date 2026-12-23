@@ -18,7 +18,6 @@ pub mod store;
 pub mod tty;
 pub mod udev;
 pub mod wl;
-pub mod xkb;
 
 pub use client::*;
 pub use config::*;

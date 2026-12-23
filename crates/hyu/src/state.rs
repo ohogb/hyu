@@ -8,7 +8,7 @@ use color_eyre::eyre::OptionExt as _;
 use crate::{
 	Client, Config, Point, Result,
 	renderer::{self},
-	wl, xkb,
+	wl,
 };
 
 pub enum Change {

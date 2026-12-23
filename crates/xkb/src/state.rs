@@ -1,4 +1,4 @@
-use crate::xkb;
+use crate::Keymap;
 
 #[link(name = "xkbcommon")]
 unsafe extern "C" {
@@ -14,7 +14,7 @@ pub struct State {
 }
 
 impl State {
-	pub fn new(keymap: &xkb::Keymap) -> Option<Self> {
+	pub fn new(keymap: &Keymap) -> Option<Self> {
 		unsafe { xkb_state_new(keymap.as_ptr()) }
 	}
 

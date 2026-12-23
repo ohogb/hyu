@@ -6,6 +6,9 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+wlm.workspace = true
+xkb.workspace = true
+
 ash = "0.38.0"
 bytemuck = { version = "1.15.0", features = ["derive"] }
 color-eyre.workspace = true
@@ -13,4 +16,3 @@ fixed = { version = "1.26.0", features = ["serde"] }
 nix = { version = "0.32.0", features = ["socket", "uio", "mman", "time", "ioctl", "poll", "fs", "term", "signal", "event"] }
 serde.workspace = true
 serde_json = "1.0.138"
-wlm = { path = "../wlm" }

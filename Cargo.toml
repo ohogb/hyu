@@ -8,6 +8,9 @@ members = [
 ]
 
 [workspace.dependencies]
+wlm = { path = "./crates/wlm" }
+xkb = { path = "./crates/xkb" }
+
 color-eyre = { version = "0.6.3", default-features = false }
 serde = { version = "1.0.197", features = ["derive"] }
 
