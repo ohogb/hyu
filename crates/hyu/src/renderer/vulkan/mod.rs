@@ -1,6 +1,6 @@
 use color_eyre::eyre::OptionExt as _;
 
-use crate::{Point, Result, gbm};
+use crate::{Point, Result};
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable, Debug)]
@@ -545,7 +545,7 @@ impl Renderer {
 		height: u32,
 		format: ash::vk::Format,
 		modifier: u64,
-		planes: &[crate::wl::Plane],
+		planes: &[dma_buf::Plane],
 	) -> Result<(ash::vk::Image, ash::vk::ImageView)> {
 		assert!(!planes.is_empty());
 

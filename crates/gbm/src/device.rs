@@ -1,4 +1,4 @@
-use crate::{gbm, wl};
+use crate::BufferObject;
 
 #[link(name = "gbm")]
 unsafe extern "C" {
@@ -10,13 +10,9 @@ unsafe extern "C" {
 		modifiers: usize,
 		count: u32,
 		flags: u32,
-	) -> Option<gbm::BufferObject>;
-	fn gbm_bo_import(
-		device: usize,
-		r#type: u32,
-		buffer: usize,
-		flags: u32,
-	) -> Option<gbm::BufferObject>;
+	) -> Option<BufferObject>;
+	fn gbm_bo_import(device: usize, r#type: u32, buffer: usize, flags: u32)
+	-> Option<BufferObject>;
 	fn gbm_create_device(fd: std::os::fd::RawFd) -> Option<Device>;
 	fn gbm_device_destroy(device: usize);
 }
@@ -56,7 +52,7 @@ impl Device {
 		format: u32,
 		modifiers: &[u64],
 		flags: u32,
-	) -> Option<gbm::BufferObject> {
+	) -> Option<BufferObject> {
 		unsafe {
 			gbm_bo_create_with_modifiers2(
 				self.as_ptr(),
@@ -70,7 +66,7 @@ impl Device {
 		}
 	}
 
-	pub fn import_dmabuf(&self, attributes: &wl::DmabufAttributes) -> Option<gbm::BufferObject> {
+	pub fn import_dmabuf(&self, attributes: &dma_buf::Attributes) -> Option<BufferObject> {
 		let mut data = GbmImportFdModifierData {
 			width: attributes.width,
 			height: attributes.height,

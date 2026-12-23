@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::{Client, Connection, Point, Result, gbm, messages, renderer, state::HwState, wl};
+use crate::{Client, Connection, Point, Result, messages, renderer, state::HwState, wl};
 
 pub struct ShmBackingStorage {
 	pub size: Point,
@@ -183,7 +183,7 @@ impl ShmBackingStorage {
 
 pub struct DmabufBackingStorage {
 	pub size: Point,
-	pub attributes: wl::DmabufAttributes,
+	pub attributes: dma_buf::Attributes,
 	pub image: ash::vk::Image,
 	pub image_view: ash::vk::ImageView,
 	pub gbm_buffer_object: Option<gbm::BufferObject>,

@@ -1,4 +1,13 @@
-use crate::Result;
+#[derive(thiserror::Error, Debug)]
+pub enum Error {
+	#[error("DRM subsystem error")]
+	Drm(#[from] drm::Error),
+
+	#[error("ADDFB2 failed")]
+	AddFb2,
+}
+
+type Result<T> = core::result::Result<T, Error>;
 
 #[link(name = "gbm")]
 unsafe extern "C" {
@@ -102,7 +111,7 @@ impl BufferObject {
 		)?;
 
 		if fb == 0 {
-			color_eyre::eyre::bail!("failed to add fb");
+			return Err(Error::AddFb2);
 		}
 
 		let user_data = Box::into_raw(Box::new(UserData { fb }));

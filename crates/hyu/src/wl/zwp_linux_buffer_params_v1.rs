@@ -2,27 +2,11 @@ use std::rc::Rc;
 
 use crate::{Client, Connection, Point, Result, state::HwState, wl};
 
-#[derive(Debug)]
-pub struct DmabufAttributes {
-	pub width: u32,
-	pub height: u32,
-	pub format: u32,
-	pub modifier: u64,
-	pub planes: Vec<Plane>,
-}
-
-#[derive(Debug)]
-pub struct Plane {
-	pub fd: std::os::fd::RawFd,
-	pub offset: u32,
-	pub stride: u32,
-}
-
 pub struct ZwpLinuxBufferParamsV1 {
 	object_id: wl::Id<Self>,
 	conn: Rc<Connection>,
 	modifier: Option<u64>,
-	planes: Vec<Plane>,
+	planes: Vec<dma_buf::Plane>,
 }
 
 impl ZwpLinuxBufferParamsV1 {
@@ -73,7 +57,7 @@ impl wl::Object for ZwpLinuxBufferParamsV1 {
 					self.modifier = Some(modifier);
 				}
 
-				self.planes.push(Plane { fd, offset, stride });
+				self.planes.push(dma_buf::Plane { fd, offset, stride });
 			}
 			3 => {
 				// https://wayland.app/protocols/linux-dmabuf-v1#zwp_linux_buffer_params_v1:request:create_immed
@@ -102,7 +86,7 @@ impl wl::Object for ZwpLinuxBufferParamsV1 {
 					&self.planes,
 				)?;
 
-				let attributes = DmabufAttributes {
+				let attributes = dma_buf::Attributes {
 					width: width as _,
 					height: height as _,
 					format,

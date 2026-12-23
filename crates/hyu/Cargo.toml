@@ -6,7 +6,9 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+dma_buf.workspace = true
 drm.workspace = true
+gbm.workspace = true
 libinput.workspace = true
 tty.workspace = true
 udev.workspace = true

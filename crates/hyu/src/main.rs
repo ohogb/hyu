@@ -7,7 +7,6 @@ mod client;
 pub mod config;
 pub mod connection;
 pub mod elp;
-pub mod gbm;
 pub mod messages;
 mod point;
 pub mod renderer;

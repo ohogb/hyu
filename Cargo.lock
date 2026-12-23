@@ -111,6 +111,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
+name = "dma_buf"
+version = "0.1.0"
+
+[[package]]
 name = "drm"
 version = "0.1.0"
 dependencies = [
@@ -143,6 +147,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "gbm"
+version = "0.1.0"
+dependencies = [
+ "dma_buf",
+ "drm",
+ "thiserror",
+]
+
+[[package]]
 name = "gimli"
 version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -166,8 +179,10 @@ dependencies = [
  "ash",
  "bytemuck",
  "color-eyre",
+ "dma_buf",
  "drm",
  "fixed",
+ "gbm",
  "libinput",
  "nix",
  "serde",

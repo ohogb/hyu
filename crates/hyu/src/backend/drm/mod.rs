@@ -1,4 +1,4 @@
-use crate::{Config, Point, Result, elp, gbm, state, wl};
+use crate::{Config, Point, Result, elp, state, wl};
 use color_eyre::eyre::{Context, OptionExt as _};
 use drm::{HasProps as _, Object as _};
 
