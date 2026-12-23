@@ -8,7 +8,6 @@ pub mod config;
 pub mod connection;
 pub mod elp;
 pub mod gbm;
-pub mod libinput;
 pub mod messages;
 mod point;
 pub mod renderer;

@@ -9,6 +9,7 @@ members = [
 
 [workspace.dependencies]
 drm = { path = "./crates/drm" }
+libinput = { path = "./crates/libinput" }
 tty = { path = "./crates/tty" }
 udev = { path = "./crates/udev" }
 wlm = { path = "./crates/wlm" }

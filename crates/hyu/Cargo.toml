@@ -7,6 +7,7 @@ edition = "2024"
 
 [dependencies]
 drm.workspace = true
+libinput.workspace = true
 tty.workspace = true
 udev.workspace = true
 wlm.workspace = true

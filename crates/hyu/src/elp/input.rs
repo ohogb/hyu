@@ -1,4 +1,4 @@
-use crate::{Result, elp, libinput};
+use crate::{Result, elp};
 
 pub struct Source {
 	context: libinput::Context,
