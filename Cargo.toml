@@ -8,6 +8,7 @@ members = [
 ]
 
 [workspace.dependencies]
+udev = { path = "./crates/udev" }
 wlm = { path = "./crates/wlm" }
 xkb = { path = "./crates/xkb" }
 

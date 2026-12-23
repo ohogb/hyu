@@ -1,5 +1,3 @@
-use crate::udev;
-
 #[link(name = "input")]
 unsafe extern "C" {
 	fn libinput_udev_create_context(

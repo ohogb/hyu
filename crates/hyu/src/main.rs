@@ -16,7 +16,6 @@ pub mod renderer;
 mod state;
 pub mod store;
 pub mod tty;
-pub mod udev;
 pub mod wl;
 
 pub use client::*;

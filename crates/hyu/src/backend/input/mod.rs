@@ -1,6 +1,6 @@
 use color_eyre::eyre::OptionExt as _;
 
-use crate::{Result, elp, libinput, state, udev};
+use crate::{Result, elp, libinput, state};
 
 pub struct State {
 	x: f64,
