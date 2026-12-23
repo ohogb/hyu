@@ -4,8 +4,7 @@ cargo-features = ["profile-rustflags"]
 resolver = "2"
 
 members = [
-	"hyu",
-	"wlm",
+	"crates/*",
 ]
 
 [workspace.dependencies]
