@@ -14,7 +14,6 @@ mod point;
 pub mod renderer;
 mod state;
 pub mod store;
-pub mod tty;
 pub mod wl;
 
 pub use client::*;

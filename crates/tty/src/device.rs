@@ -1,6 +1,15 @@
 use std::os::fd::{AsFd as _, AsRawFd as _};
 
-use crate::Result;
+#[derive(thiserror::Error, Debug)]
+pub enum Error {
+	#[error("ioctl failed")]
+	Io(#[from] std::io::Error),
+
+	#[error("ttyname failed")]
+	Errno(#[from] nix::errno::Errno),
+}
+
+type Result<T> = core::result::Result<T, Error>;
 
 pub struct Device {
 	file: std::fs::File,
