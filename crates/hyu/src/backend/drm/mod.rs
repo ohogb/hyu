@@ -1,10 +1,6 @@
-use crate::{
-	Config, Point, Result,
-	drm::{self, HasProps as _, Object as _},
-	elp, gbm, state, wl,
-};
-
-use color_eyre::eyre::OptionExt as _;
+use crate::{Config, Point, Result, elp, gbm, state, wl};
+use color_eyre::eyre::{Context, OptionExt as _};
+use drm::{HasProps as _, Object as _};
 
 pub struct State {
 	pub device: drm::Device,
@@ -102,7 +98,7 @@ impl Screen {
 		let planes = plane_resources
 			.plane_ids()
 			.iter()
-			.map(|x| device.get_plane(*x))
+			.map(|x| device.get_plane(*x).wrap_err("failed to get plane"))
 			.collect::<Result<Vec<_>>>()?;
 
 		let crtc_index = resources
@@ -329,7 +325,7 @@ pub fn initialize_state(config: &Config) -> Result<State> {
 	let connectors = resources
 		.connector_ids()
 		.iter()
-		.map(|x| device.get_connector(*x))
+		.map(|x| device.get_connector(*x).wrap_err("failed to get connector"))
 		.collect::<Result<Vec<_>>>()?;
 
 	let connectors = connectors

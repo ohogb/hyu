@@ -6,7 +6,6 @@ pub mod backend;
 mod client;
 pub mod config;
 pub mod connection;
-pub mod drm;
 pub mod elp;
 pub mod gbm;
 pub mod libinput;

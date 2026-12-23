@@ -1,4 +1,4 @@
-use crate::{Result, drm};
+use crate::Result;
 
 #[link(name = "gbm")]
 unsafe extern "C" {

@@ -8,12 +8,15 @@ members = [
 ]
 
 [workspace.dependencies]
+drm = { path = "./crates/drm" }
 udev = { path = "./crates/udev" }
 wlm = { path = "./crates/wlm" }
 xkb = { path = "./crates/xkb" }
 
 color-eyre = { version = "0.6.3", default-features = false }
 serde = { version = "1.0.197", features = ["derive"] }
+nix = { version = "0.32.0", features = ["socket", "uio", "mman", "time", "ioctl", "poll", "fs", "term", "signal", "event"] }
+thiserror = "2.0.21"
 
 [profile.release]
 lto = true

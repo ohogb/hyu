@@ -1,6 +1,15 @@
 use std::os::fd::AsRawFd as _;
 
-use crate::Result;
+#[derive(thiserror::Error, Debug)]
+pub enum Error {
+	#[error("opening device failed")]
+	Io(#[from] std::io::Error),
+
+	#[error("ioctl failed")]
+	Errno(#[from] nix::errno::Errno),
+}
+
+type Result<T> = core::result::Result<T, Error>;
 
 pub struct Device {
 	file: std::fs::File,
@@ -61,7 +70,7 @@ impl Device {
 			let ptr = ret.as_mut_ptr();
 			(*ptr).connector_id = connector_id;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 
 			if (*ptr).count_props > 0 {
 				(*ptr).props_ptr = Box::leak(vec![0u32; (*ptr).count_props as _].into_boxed_slice())
@@ -86,7 +95,7 @@ impl Device {
 						.as_mut_ptr() as u64;
 			}
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init() })
@@ -100,7 +109,7 @@ impl Device {
 			let ptr = ret.as_mut_ptr();
 			(*ptr).encoder_id = encoder_id;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		}
 
 		Ok(unsafe { ret.assume_init() })
@@ -175,7 +184,7 @@ impl Device {
 			let ptr = ret.as_mut_ptr();
 			(*ptr).crtc_id = crtc_id;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init() })
@@ -240,7 +249,7 @@ impl Device {
 		unsafe {
 			let ptr = ret.as_mut_ptr();
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 
 			if (*ptr).count_planes > 0 {
 				(*ptr).plane_id_ptr =
@@ -248,7 +257,7 @@ impl Device {
 						as u64;
 			}
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init() })
@@ -261,7 +270,7 @@ impl Device {
 			let ptr = ret.as_mut_ptr();
 			(*ptr).plane_id = plane_id;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 
 			if (*ptr).count_format_types > 0 {
 				(*ptr).format_type_ptr =
@@ -269,7 +278,7 @@ impl Device {
 						.as_mut_ptr() as u64;
 			}
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init() })
@@ -284,7 +293,7 @@ impl Device {
 			(*ptr).obj_id = object_id;
 			(*ptr).obj_type = object_type;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 
 			if (*ptr).count_props > 0 {
 				(*ptr).props_ptr = Box::leak(vec![0u32; (*ptr).count_props as _].into_boxed_slice())
@@ -295,7 +304,7 @@ impl Device {
 						as u64;
 			}
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init() })
@@ -309,7 +318,7 @@ impl Device {
 			let ptr = ret.as_mut_ptr();
 			(*ptr).prop_id = prop_id;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 
 			if (*ptr).count_values > 0 {
 				(*ptr).values_ptr =
@@ -320,7 +329,7 @@ impl Device {
 			// TODO: enums blobs
 			(*ptr).count_enum_blobs = 0;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init() })
@@ -335,7 +344,7 @@ impl Device {
 			(*ptr).data = data.as_ptr() as _;
 			(*ptr).length = data.len() as _;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(unsafe { ret.assume_init().blob_id })
@@ -394,7 +403,7 @@ impl Device {
 			(*ptr).capability = capability;
 			(*ptr).value = value;
 
-			func(self.file.as_raw_fd(), ptr).unwrap();
+			func(self.file.as_raw_fd(), ptr)?;
 		};
 
 		Ok(())
